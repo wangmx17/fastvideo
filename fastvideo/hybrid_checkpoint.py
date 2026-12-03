@@ -1,10 +1,12 @@
 import enum
+import os
 import warnings
 from collections import defaultdict
 from functools import partial
 from typing import *
 
 import torch
+from fastvideo.models.flash_attn_bridge import FA_DENSE_FORWARD_OP
 import torch.nn as nn
 import torch.fx.traceback as fx_traceback
 from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
@@ -588,6 +590,10 @@ _save_list = {
     #torch.ops.musa.flash_attn_varlen_forward.default,
     torch.ops.aten._scaled_dot_product_attention_flash_musa.default,
 }
+
+# Automatically registered FA post3 op; use the existing dispatcher cache.
+if os.environ.get("FASTVIDEO_FA_SAC_CACHE", "1") == "1":
+    _save_list.add(FA_DENSE_FORWARD_OP)
 
 # selective activation offload operator list
 _cpu_save_list = {
